@@ -76,7 +76,7 @@ async def create_order(
         existing = idempotency_store[idempotency_key]
         return JSONResponse(status_code=200, content=existing)
 
-    order_id = next(order_id_counter)
+    order_id = f"ord_{next(order_id_counter)}"
     order = {"id": order_id, **payload}
     orders_store[order_id] = order
     idempotency_store[idempotency_key] = order
