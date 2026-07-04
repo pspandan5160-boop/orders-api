@@ -38,6 +38,10 @@ rate_buckets: Dict[str, deque] = defaultdict(deque)    # client_id -> request ti
 # ================= Rate limiting (applies to every request) =================
 @app.middleware("http")
 async def rate_limit_middleware(request: Request, call_next):
+    # Never rate-limit CORS preflight requests -- they must always succeed
+    if request.method == "OPTIONS":
+        return await call_next(request)
+
     client_id = request.headers.get("X-Client-Id", "anonymous")
     now = time.time()
     bucket = rate_buckets[client_id]
